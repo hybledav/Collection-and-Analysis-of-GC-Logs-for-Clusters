@@ -1,0 +1,4 @@
+rootProject.name = 'bachelor'
+include 'analyzer'
+include 'consolidator'
+

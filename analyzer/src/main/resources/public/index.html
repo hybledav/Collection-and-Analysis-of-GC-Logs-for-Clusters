@@ -1,0 +1,49 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Log Analyzer</title>
+    <link href="https://cdn.jsdelivr.net/npm/nouislider/distribute/nouislider.min.css" rel="stylesheet">
+    <script src="https://cdn.jsdelivr.net/npm/toastify-js"></script>
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/toastify-js/src/toastify.min.css">
+    <link rel="stylesheet" href="style.css">
+</head>
+<body>
+<script src="https://cdn.jsdelivr.net/npm/nouislider/distribute/nouislider.min.js"></script>
+<script src="script.js" defer></script>
+
+<div class="container">
+    <h1>Log Analyzer</h1>
+    <select id="logSelector">
+        <option disabled selected value="">Select a log</option>
+    </select>
+    <div class="timeline-container">
+        <div>
+            <span class="timeline-label">From:</span>
+            <input readonly id="fromTimeline">
+        </div>
+        <div>
+            <span class="timeline-label">To:</span>
+            <input readonly id="toTimeline">
+        </div>
+        <div>
+            <span class="timeline-label">Compression:</span>
+            <input readonly id="compression">
+        </div>
+    </div>
+    <div id="sliderContainer">
+        <div id="slider"></div>
+    </div>
+    <select id="accumulators">
+        <option value="default">Select existing accumulator</option>
+    </select>
+    <button id="gclaExportButton">Generate GCLA (C4 only)</button>
+    <button id="downloadButton">Download Logs</button>
+    <button id="copyUrlButton">Copy URL</button>
+    <button id="gclaAppButton">Open in GCLA</button>
+    <button id="gceasyButton">GC-EASY Analysis</button>
+    <button id="jifaButton">Jifa Analysis (G1 only)</button>
+</div>
+</body>
+</html>

@@ -1,0 +1,22 @@
+# Dockerfile to generate third party licenses of the project
+
+#  docker run --rm -v $(pwd)/license:/app/license --user $(id -u):$(id -g) *image_name*
+
+FROM python:3.10-slim
+RUN apt-get update && apt-get install -y wget
+RUN wget https://cdn.azul.com/zulu/bin/zulu21.40.17-ca-jdk21.0.6-linux_amd64.deb && apt install -y ./zulu21.40.17-ca-jdk21.0.6-linux_amd64.deb
+WORKDIR /app
+COPY . .
+RUN ./gradlew generateLicenseReport
+
+RUN cat /app/presigner/requirements.txt /app/tailer/requirements.txt > /app/requirements.txt
+RUN pip install -r /app/requirements.txt
+RUN pip install pip-licenses
+
+RUN mkdir -p /app/license_temp
+RUN pip-licenses --format=plain-vertical --with-license-file --output-file=/app/license_temp/licenses-python.txt
+RUN cp /app/build/reports/dependency-license/licenses.txt /app/license_temp/licenses-java.txt
+
+CMD rm -f /app/license/THIRD_PARTY_LICENSES.txt && \
+    cp -rv /app/license_temp/* /app/license && \
+    cat /app/license/* > /app/license/THIRD_PARTY_LICENSES.txt

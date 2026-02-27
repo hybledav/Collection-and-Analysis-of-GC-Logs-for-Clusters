@@ -1,0 +1,52 @@
+stages:
+  - build
+  - publish
+
+variables:
+  BUILDAH_ISOLATION: chroot
+  IMAGE_TAG: "latest"
+  COMMIT_HASH: $CI_COMMIT_SHORT_SHA
+
+build_analyzer:
+  stage: build
+  image: azul/zulu-openjdk:21
+  script:
+    - apt-get update && apt-get install -y docker.io # Docker needed for testcontainers
+    - dockerd&
+    - sleep 10
+    - echo "$HYBLEDAV_PASS" | docker login -u "$HYBLEDAV_USR" --password-stdin
+    - docker pull localstack/localstack:latest
+    - ./gradlew build
+  artifacts:
+    paths:
+      - analyzer/build/libs/*T.jar
+    expire_in: 1 week
+
+publish_images:
+  stage: publish
+  image: azul/zulu-openjdk:21
+  when: manual
+  needs:
+    - job: build_analyzer
+      artifacts: true
+  script:
+    - apt-get update && apt-get install -y docker.io
+    - dockerd&
+    - sleep 10
+    - echo "$HYBLEDAV_PASS" | docker login -u "$HYBLEDAV_USR" --password-stdin
+    - |
+      build_and_push() {
+        local name=$1
+        local image=$2
+      
+        cd "$name"
+        docker build --tag "$image:$COMMIT_HASH" -f Dockerfile .
+        docker push "$image:$COMMIT_HASH"
+        docker tag "$image:$COMMIT_HASH" "$image:$IMAGE_TAG"
+        docker push "$image:$IMAGE_TAG"
+        cd ..
+      }
+
+    - build_and_push tailer "hybledav/tailer"
+    - build_and_push analyzer "hybledav/analyzer"
+    - build_and_push presigner "hybledav/presigner"

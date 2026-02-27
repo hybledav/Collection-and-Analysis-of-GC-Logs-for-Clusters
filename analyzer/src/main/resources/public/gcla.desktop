@@ -1,0 +1,12 @@
+# Steps:
+# 1. Replace <PATH_TO_YOUR_GCLA> with the path to your GCLA jar file
+# 2. Move file to application dir: mv gcla.desktop ~/.local/share/applications/
+# 3. Update application dir: update-desktop-database ~/.local/share/applications/
+# 4. Check for gcla.desktop as output: xdg-mime query default x-scheme-handler/gcla
+
+[Desktop Entry]
+Name=GCLA Protocol Handler
+Exec=bash -c 'java -jar <PATH_TO_YOUR_GCLA> "https:${0:12}"' %u
+MimeType=x-scheme-handler/gcla;
+NoDisplay=true
+Type=Application

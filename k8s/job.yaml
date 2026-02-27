@@ -1,0 +1,50 @@
+apiVersion: batch/v1
+kind: Job
+metadata:
+  name: gc-log-transfer
+spec:
+  parallelism: 1
+  completions: 1
+  template:
+    spec:
+#      serviceAccountName: service-account # uncomment if you have a service account with IAM roles
+      restartPolicy: Never
+      volumes:
+        - name: script-volume
+          configMap:
+            name: script-configmap
+        - name: shared-logs
+          emptyDir: {}
+      containers:
+        - name: workload
+          image: hybledav/workload-emulator:latest
+          imagePullPolicy: IfNotPresent
+          volumeMounts:
+            - name: shared-logs
+              mountPath: /var/gclog
+          env:
+            - name: CONTAINER_ID
+              value: "workload"
+            - name: INPUT_FILE
+              value: /app/zing.log # /app/zing.log for C4 GC log or /app/g1.log for G1 GC log
+        - name: tailer
+          image: hybledav/tailer:latest
+          imagePullPolicy: IfNotPresent
+          volumeMounts:
+            - name: shared-logs
+              mountPath: /var/gclog
+          env:
+            - name: ENABLE_CONTAINER_CHECK # make sure to enable pod reader binding and role
+              value: "true"
+            - name: AWS_REGION
+              value: "your_region"
+            - name: PRESIGNER_URL
+              value: "http://presigner-service"
+            - name: UPLOAD_INTERVAL
+              value: "60"
+            - name: COMPRESSION
+              value: "zstd"
+            - name: NAMESPACE
+              valueFrom:
+                fieldRef:
+                  fieldPath: metadata.namespace

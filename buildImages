@@ -1,0 +1,18 @@
+#!/bin/bash
+# helper script to build all the images
+eval $(minikube -p minikube docker-env)
+
+docker rmi -f hybledav/tailer:latest
+docker rmi -f hybledav/workload:latest
+docker rmi -f hybledav/workload-zing:latest
+docker rmi -f hybledav/workload-emulator:latest
+docker rmi -f hybledav/presigner:latest
+docker rmi -f hybledav/analyzer:latest
+
+docker build -t hybledav/tailer:latest tailer
+docker build -t hybledav/workload:latest workload
+docker build -t hybledav/workload-zing:latest workload-zing
+docker build -t hybledav/workload-emulator:latest workloadEmulator
+docker build -t hybledav/presigner:latest presigner
+docker build -t hybledav/analyzer:latest analyzer
+

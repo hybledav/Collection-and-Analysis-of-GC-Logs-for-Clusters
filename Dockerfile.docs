@@ -1,0 +1,29 @@
+# Dockerfile to generate documentation for the project
+
+# docker run --rm -v $(pwd)/docs:/docs --user $(id -u):$(id -g) *image_name*
+
+FROM python:3.10-slim
+RUN apt-get update && apt-get install -y wget
+RUN wget https://cdn.azul.com/zulu/bin/zulu21.40.17-ca-jdk21.0.6-linux_amd64.deb && apt install -y ./zulu21.40.17-ca-jdk21.0.6-linux_amd64.deb
+WORKDIR /app
+COPY . .
+RUN ./gradlew javadoc
+
+RUN find /app/presigner /app/tailer -type d -exec touch {}/__init__.py \; # python modules need __init__.py
+RUN cat /app/presigner/requirements.txt /app/tailer/requirements.txt > /app/requirements.txt
+RUN pip install -r /app/requirements.txt
+RUN pip install pdoc
+
+RUN mkdir -p /app/tmp_docs/analyzer && \
+    if [ -d "/app/analyzer/build/docs/javadoc" ]; then cp -r /app/analyzer/build/docs/javadoc /app/tmp_docs/analyzer/; fi
+
+RUN mkdir -p /app/tmp_docs/consolidator && \
+    if [ -d "/app/consolidator/build/docs/javadoc" ]; then cp -r /app/consolidator/build/docs/javadoc /app/tmp_docs/consolidator/; fi
+
+RUN pdoc /app/presigner /app/tailer --output-dir /app/tmp_docs/collector
+
+RUN mkdir -p /docs
+
+CMD ls -la /app/tmp_docs/* && \
+    cp -rv /app/tmp_docs/* /docs && \
+    ls -la /docs

@@ -1,0 +1,51 @@
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: analyzer
+spec:
+  replicas: 1
+  selector:
+    matchLabels:
+      app: analyzer
+  template:
+    metadata:
+      labels:
+        app: analyzer
+    spec:
+#      serviceAccountName: service-account # uncomment if you have a service account with IAM roles
+      containers:
+        - name: analyzer
+          image: hybledav/analyzer:latest
+          imagePullPolicy: IfNotPresent
+          ports:
+            - containerPort: 8080
+          env:
+            - name: AWS_REGION
+              value: "your_region"
+            - name: AWS_ACCESS_KEY_ID
+              value: "your_access_key"
+            - name: AWS_SECRET_ACCESS_KEY
+              value: "your_secret_key"
+            - name: AWS_S3_BUCKETNAME
+              value: "your_bucket_name"
+            - name: JIFA_URL_BACKEND # make sure this url is reachable by the analysts
+              value: "http://jifa-service.jifa.svc.cluster.local"
+            - name: JIFA_URL_FRONTEND
+              value: "reachable_url"
+            - name: GC-EASY_API-KEY
+              value: "your_api_key_gc_easy"
+
+---
+
+apiVersion: v1
+kind: Service
+metadata:
+  name: analyzer-service
+spec:
+  selector:
+    app: analyzer
+  ports:
+    - protocol: TCP
+      port: 80
+      targetPort: 8080
+  type: ClusterIP

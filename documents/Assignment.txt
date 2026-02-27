@@ -1,0 +1,27 @@
+Collection and Analysis of GC Logs for Clusters
+
+Motivation:
+The garbage collector (GC) log is a text file produced by the Java Virtual Machine (JVM) that describes the work of the garbage collector. It contains all the information you could need to see how the memory cleaning process works.
+It also shows how the garbage collector behaves and how much resources it uses. Existing tools can be used to view and interpret Java heap, pause time, and operating system metrics gathered while running the JVM.
+The information collected in GC log is often essential for fine tuning of JVM, especially when running complex applications such as large databases, fast transaction systems, etc.
+However, it is not always an easy task to find correlation between logged information and bad behavior, it requires a lot of experience.
+In this work we’ll focus on both aspects - collection of data and applying advanced techniques that would allow to use the data from GC log to help users to fine tune the JVM behavior in cloud environment.
+
+The goal of this work is to design and implement a basic system for the collection and analysis of GC logs in a cluster environment, with an emphasis on compatibility with Kubernetes. The system must allow for persistent data storage and provide basic tools for performance analysis.
+Work Steps
+    Research on the Topic
+        Familiarize yourself with different GC algorithms used in G1 or C4 GC.
+        Conduct research on existing solutions for collecting and analyzing GC logs.
+    Data Collection
+        Ensure basic compatibility of data collection with the Kubernetes environment and Docker.
+        Design and implement a system for collecting GC logs from multiple pods in the cluster.
+        Implement a mechanism for the persistent storage of collected logs.
+    Data Analysis
+    	Conduct research on existing solutions for analyzing GC logs.
+        Ensure the possibility of using third-party analysis.
+    Documentation and User Guide
+        Document the entire system, including the architecture, technologies used, and procedures for data collection and analysis.
+        Create a simple user guide describing the installation, configuration, and use of the system.
+Work Outputs
+    A functional prototype of the Kubernetes compatible system for collecting and 3rd party analysis of GC logs.
+    System documentation and user guide.

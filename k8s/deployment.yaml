@@ -1,0 +1,49 @@
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: gc-log-transfer
+spec:
+  replicas: 1
+  selector:
+    matchLabels:
+      app: gc-log-transfer
+  template:
+    metadata:
+      labels:
+        app: gc-log-transfer
+    spec:
+#      serviceAccountName: service-account
+      volumes:
+        - name: shared-logs
+          emptyDir: {}
+      containers:
+        - name: petclinic
+          image: springcommunity/spring-framework-petclinic:latest
+          command: [ "java" ]
+          args: [
+            "-Xlog:gc*,safepoint:file=/var/gclog/petclinic.log:time,uptime:filecount=5,filesize=3K",
+            "-jar",
+            "/usr/local/jetty/start.jar"
+          ]
+          ports:
+              - containerPort: 8080
+          volumeMounts:
+            - name: shared-logs
+              mountPath: /var/gclog
+        - name: tailer
+          image: hybledav/tailer:latest
+          imagePullPolicy: IfNotPresent
+          volumeMounts:
+            - name: shared-logs
+              mountPath: /var/gclog
+          env:
+          - name: PRESIGNER_URL
+            value: "http://presigner-service"
+          - name: UPLOAD_INTERVAL
+            value: "5"
+          - name: COMPRESSION
+            value: "none"
+          - name: NAMESPACE
+            valueFrom:
+              fieldRef:
+                fieldPath: metadata.namespace
